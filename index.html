@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asanka Basnayaka Tuition</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  window.firebaseApp = { db, auth };
+</script>
+
+<style>
+:root {
+  --bg-color: #121212;
+  --primary-color: #BB86FC;
+  --secondary-color: #03DAC6;
+  --text-color: #FFFFFF;
+  --btn-bg: #1F1B24;
+  --btn-hover: #3700B3;
+}
+
+body { margin:0; font-family:'Roboto',sans-serif; background:var(--bg-color); color:var(--text-color);}
+a { color: var(--text-color); text-decoration:none;}
+button { cursor:pointer; border:none; border-radius:8px; padding:10px 20px; background-color:var(--btn-bg); color:var(--text-color); transition:0.3s;}
+button:hover { background-color:var(--btn-hover);}
+header { display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:#1F1B24;}
+header h1 { margin:0; font-size:24px;}
+.lang-toggle button { margin-left:10px;}
+nav a { margin-left:20px;}
+section { padding:60px 20px; max-width:900px; margin:auto;}
+.hidden { display:none;}
+form { display:flex; flex-direction:column; gap:15px; background:#1F1B24; padding:20px; border-radius:10px;}
+input, select { padding:10px; border-radius:6px; border:1px solid #555; background:#121212; color:#fff;}
+footer { text-align:center; padding:20px; background:#1F1B24; margin-top:40px;}
+.qr-btn { background-color: var(--secondary-color); color:#000; font-weight:bold;}
+table { width:100%; border-collapse:collapse; margin-top:20px;}
+table, th, td { border:1px solid #555;}
+th, td { padding:10px; text-align:center;}
+th { background-color:#1F1B24;}
+#qrModal { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:flex; justify-content:center; align-items:center; flex-direction:column;}
+#qrModal img { width:200px; margin-bottom:20px;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h1 id="site-title">Asanka Basnayaka Tuition</h1>
+  <div class="lang-toggle">
+    <button onclick="setLanguage('si')">සිංහල</button>
+    <button onclick="setLanguage('en')">English</button>
+  </div>
+  <nav>
+    <a href="#" onclick="showSection('welcome')">Home</a>
+    <a href="#" onclick="showSection('register')">Register</a>
+    <a href="#" onclick="showSection('maths')">Maths</a>
+    <a href="#" onclick="showSection('science')">Science</a>
+    <a href="#" onclick="showSection('contact')">Contact</a>
+  </nav>
+</header>
+
+<!-- Welcome Screen -->
+<section id="welcome">
+  <h2 id="welcome-title">Welcome to Asanka Basnayaka Tuition</h2>
+  <button onclick="showSection('maths')">Maths / ගණිතය</button>
+  <button onclick="showSection('science')">Science / විද්‍යාව</button>
+</section>
+
+<!-- Register -->
+<section id="register" class="hidden">
+  <h2 id="register-title">Register / ලියාපදිංචි වන්න</h2>
+  <form id="regForm">
+    <input type="text" id="studentName" placeholder="Name / නම" required>
+    <input type="number" id="studentAge" placeholder="Age / වයස" required>
+    <select id="classGrade" required>
+      <option value="">Select Grade / පන්තිය</option>
+      <option value="9">Grade 9 / පන්තිය 9</option>
+      <option value="10">Grade 10 / පන්තිය 10</option>
+      <option value="11">Grade 11 / පන්තිය 11</option>
+    </select>
+    <button type="button" class="qr-btn" onclick="showQR()">Pay via QR / QR ගෙවීම</button>
+  </form>
+  <table id="studentTable">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Grade</th>
+      <th>Payments</th>
+      <th>Attendance</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Maths Section -->
+<section id="maths" class="hidden">
+  <h2 id="maths-title">Maths / ගණිතය</h2>
+  <p id="maths-content">Math content goes here / ගණිත පිළිබඳ අන්තර්ගතය මෙහි දැක්වෙයි.</p>
+</section>
+
+<!-- Science Section -->
+<section id="science" class="hidden">
+  <h2 id="science-title">Science / විද්‍යාව</h2>
+  <p id="science-content">Science content goes here / විද්‍යාව පිළිබඳ අන්තර්ගතය මෙහි දැක්වෙයි.</p>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="hidden">
+  <h2 id="contact-title">Contact / සම්බන්ධ වන්න</h2>
+  <p>Email: asanka.tuition@gmail.com</p>
+  <p>Phone: +94 77 123 4567</p>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>&copy; 2026 Asanka Basnayaka | Design by Pasan</p>
+</footer>
+
+<script>
+const langData = {
+  si: {
+    siteTitle: "අසංක බස්නායක ටියුෂන්",
+    welcomeTitle: "අපේ ටියුෂන් එකට සාදරයෙන් පිළිගනිමු",
+    registerTitle: "ලියාපදිංචි වන්න",
+    mathsTitle: "ගණිතය",
+    scienceTitle: "විද්‍යාව",
+    mathsContent: "ගණිත පිළිබඳ අන්තර්ගතය මෙහි දැක්වෙයි.",
+    scienceContent: "විද්‍යාව පිළිබඳ අන්තර්ගතය මෙහි දැක්වෙයි."
+  },
+  en: {
+    siteTitle: "Asanka Basnayaka Tuition",
+    welcomeTitle: "Welcome to Asanka Basnayaka Tuition",
+    registerTitle: "Register",
+    mathsTitle: "Maths",
+    scienceTitle: "Science",
+    mathsContent: "Math content goes here.",
+    scienceContent: "Science content goes here."
+  }
+};
+
+function setLanguage(lang) {
+  document.getElementById('site-title').textContent = langData[lang].siteTitle;
+  document.getElementById('welcome-title').textContent = langData[lang].welcomeTitle;
+  document.getElementById('register-title').textContent = langData[lang].registerTitle;
+  document.getElementById('maths-title').textContent = langData[lang].mathsTitle;
+  document.getElementById('science-title').textContent = langData[lang].scienceTitle;
+  document.getElementById('maths-content').textContent = langData[lang].mathsContent;
+  document.getElementById('science-content').textContent = langData[lang].scienceContent;
+}
+
+function showSection(id) {
+  document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// QR Modal
+function showQR() { document.getElementById('qrModal').classList.remove('hidden'); }
+function closeQR() { document.getElementById('qrModal').classList.add('hidden'); }
+
+// Student Registration with Firebase
+const form = document.getElementById('regForm');
+const studentTable = document.getElementById('studentTable').querySelector('tbody');
+
+async function loadStudents() {
+  const querySnapshot = await getDocs(collection(window.firebaseApp.db, "students"));
+  
+  querySnapshot.forEach((doc) => {
+    const data = doc.data();
+
+    const row = studentTable.insertRow();
+    row.insertCell(0).textContent = data.name;
+    row.insertCell(1).textContent = data.grade;
+    row.insertCell(2).textContent = data.payments ? "Paid" : "Not Paid";
+    row.insertCell(3).textContent = data.attendance;
+  });
+}
+  const querySnapshot = await getDocs(window.firebaseApp.db.collection("students"));
+  querySnapshot.forEach(doc => {
+    const data = doc.data();
+    const row = studentTable.insertRow();
+    row.insertCell(0).textContent = data.name;
+    row.insertCell(1).textContent = data.age;
+    row.insertCell(2).textContent = data.grade;
+  });
+}
+
+form.querySelector('.qr-btn').addEventListener('click', async () => {
+  const name = document.getElementById('studentName').value;
+  const age = document.getElementById('studentAge').value;
+  const grade = document.getElementById('classGrade').value;
+  if(!name || !age || !grade){ alert("Please fill all fields! / සියලු තොරතුරු ඇතුලත් කරන්න!"); return; }
+
+  try {
+    await addDoc(collection(window.firebaseApp.db, "students"), {
+  name: name,
+  age: age,
+  grade: grade,
+  payments: false,
+  attendance: 0,
+  timestamp: Date.now()
+});
+    row.insertCell(0).textContent = name;
+    row.insertCell(1).textContent = age;
+    row.insertCell(2).textContent = grade;
+    form.reset();
+    showQR();
+  } catch(err) {
+    console.error(err);
+    alert("Error occurred!");
+  }
+});
+
+window.onload = loadStudents;
+</script>
+
+</body>
+</html>
